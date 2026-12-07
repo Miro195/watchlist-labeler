@@ -2,6 +2,8 @@
 
 Merge TradingView watchlists into a local symbol library. Check a row to select it for export, or open the row to edit its labels, scores and notes. Imported symbols keep their existing labels.
 
+![Watchlist Labeler demo](docs/screenshot.png)
+
 ## Try it locally
 
 Open `index.html` in a browser. The demo works directly from disk and uses browser storage for edits. The starter file and its offline copy contain 13 entries for 12 distinct symbols. NVIDIA appears twice.
