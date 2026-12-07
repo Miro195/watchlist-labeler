@@ -1,0 +1,9 @@
+{
+  "name": "watchlist-labeler",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node tools/smoke_import_flow.js && node tools/smoke_filter_engine.js && node tools/smoke_filter_presets.js && node tools/smoke_tv_paste_export.js && node tools/smoke_full_backup_export.js && node tools/smoke_full_backup_restore.js && node tools/smoke_table_sort.js"
+  }
+}

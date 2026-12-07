@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Watchlist Labeler</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div>
+            <h1>Watchlist Labeler</h1>
+            <p id="datasetName">Loading Symbol Library...</p>
+          </div>
+          <span id="totalCount" class="count-pill">0</span>
+        </div>
+        <button id="helpButton" class="wide-button" type="button">Help / Settings</button>
+        <button id="themeToggleButton" class="wide-button secondary" type="button">Night Mode</button>
+
+        <p id="importStatus" role="status"></p>
+        <section class="panel">
+          <h2>Stats</h2>
+          <dl class="stats">
+            <div><dt>Shown</dt><dd id="shownCount">0</dd></div>
+            <div><dt>Labeled</dt><dd id="labeledCount">0</dd></div>
+            <div><dt>Checked</dt><dd id="checkedCount">0</dd></div>
+            <div><dt>Detail</dt><dd id="selectedCount">0</dd></div>
+            <div><dt>Saved</dt><dd id="savedStatus">-</dd></div>
+          </dl>
+        </section>
+
+        <section class="panel">
+          <h2>Labels</h2>
+          <div id="labelCloud" class="label-cloud"></div>
+        </section>
+      </aside>
+
+      <main class="workspace filter-workspace">
+        <header class="topbar">
+          <div class="panel filter-panel-main">
+            <div class="panel-title-row">
+              <h3>Filter Labels</h3>
+              <div class="panel-title-actions">
+                <button id="reloadAppButton" type="button">Reload</button>
+                <button id="clearFilterLabelsButton" type="button">Clear</button>
+              </div>
+            </div>
+            <div class="filter-mode">
+              <button id="filterAndButton" type="button" class="active">AND</button>
+              <button id="filterOrButton" type="button">OR</button>
+            </div>
+            <div class="filter-intent">
+              <button id="includeModeButton" type="button" class="active">Include</button>
+              <button id="excludeModeButton" type="button">Exclude</button>
+            </div>
+            <div class="filter-find-row">
+              <input id="filterFindInput" type="search" placeholder="Find label..." />
+            </div>
+            <div class="filter-presets">
+              <input id="filterPresetNameInput" type="text" placeholder="Save current filter as..." />
+              <button id="saveFilterPresetButton" type="button">Save View</button>
+              <select id="filterPresetSelect" aria-label="Saved filter views"></select>
+              <button id="applyFilterPresetButton" type="button">Apply</button>
+              <button id="deleteFilterPresetButton" type="button">Delete</button>
+            </div>
+            <div id="activeFilterBar" class="active-filter-bar"></div>
+            <div id="filterLabels" class="filter-clusters"></div>
+          </div>
+          <div class="top-actions">
+            <button id="undoButton" type="button" disabled>Undo</button>
+            <button id="clearQueryButton" type="button">Clear</button>
+            <button id="exportTxtButton" type="button">Export TXT</button>
+            <button id="exportCsvButton" type="button">Export CSV</button>
+          </div>
+        </header>
+      </main>
+
+      <aside class="detail">
+        <section class="panel detail-panel">
+          <div class="query-wrap">
+            <label for="queryInput">Query</label>
+            <input id="queryInput" type="search" placeholder="gpu + semiconductors, software NOT cloud, fund OR bank" />
+          </div>
+        </section>
+
+        <div class="detail-head">
+          <div>
+            <p class="eyebrow">Selected ticker</p>
+            <h2 id="detailSymbol">No selection</h2>
+            <p id="detailExchange">Pick a row to inspect labels.</p>
+          </div>
+          <div class="detail-actions">
+            <button id="copySymbolButton" type="button">Copy</button>
+            <button id="editDetailButton" type="button">Edit</button>
+            <button id="doneEditButton" type="button" hidden>Done</button>
+          </div>
+        </div>
+
+        <div class="review-bar">
+          <button id="markReviewedButton" type="button">Mark Reviewed</button>
+          <button id="markNeedsReviewButton" type="button">Needs Review</button>
+          <button id="nextReviewButton" type="button">Next Unreviewed</button>
+          <button id="hideReviewedButton" type="button">Hide Reviewed</button>
+        </div>
+
+        <section id="readOnlyDetail" class="panel detail-panel">
+          <h3>Current Labels</h3>
+          <div id="readOnlyLabels" class="labels-line"></div>
+          <div class="detail-meta">
+            <span>Confidence</span>
+            <strong id="readOnlyConfidence">-</strong>
+          </div>
+          <p id="readOnlyNotes" class="detail-notes"></p>
+        </section>
+
+        <section class="panel detail-panel edit-panel">
+          <h3>Company Name</h3>
+          <div class="add-label-row">
+            <input id="companyNameInput" type="text" placeholder="Company name" />
+            <button id="saveCompanyNameButton" type="button">Save</button>
+          </div>
+        </section>
+
+        <section class="panel detail-panel edit-panel">
+          <h3>Quick Labels</h3>
+          <div id="quickLabels" class="quick-labels"></div>
+        </section>
+
+        <section class="panel detail-panel edit-panel">
+          <h3>Labels & Scores</h3>
+          <div id="editableLabels" class="editable-labels"></div>
+          <div class="add-label-row">
+            <input id="newLabelInput" type="text" placeholder="new_label" />
+            <button id="addLabelButton" type="button">Add</button>
+          </div>
+        </section>
+
+        <section class="panel detail-panel edit-panel">
+          <h3>Confidence</h3>
+          <input id="confidenceInput" type="range" min="1" max="5" step="1" value="3" />
+          <div class="range-readout"><span>Low</span><strong id="confidenceValue">3</strong><span>High</span></div>
+        </section>
+
+        <section class="panel detail-panel notes-panel edit-panel">
+          <h3>Notes</h3>
+          <textarea id="notesInput" rows="8" placeholder="Why this label belongs here..."></textarea>
+        </section>
+
+        <section class="table-zone right-table-zone">
+          <div id="filteredAuditStrip" class="filtered-audit-strip"></div>
+          <div class="table-selection-bar">
+            <div>
+              <div class="table-selection-metrics">
+                <strong id="checkedExportCount">0 checked</strong>
+                <span id="shownSelectedExportCount">0 checked in view</span>
+                <span id="filteredExportCount">0 shown</span>
+              </div>
+              <span id="copyExportStatus">With no rows checked, Copy for TradingView copies the filtered rows.</span>
+            </div>
+            <div class="table-selection-actions">
+              <label class="table-sort-control">
+                <span>Sort</span>
+              <select id="tableSortSelect">
+                  <option value="input">Input order</option>
+                  <option value="ticker">Ticker</option>
+                  <option value="name">Name</option>
+                  <option value="score">Score</option>
+                </select>
+              </label>
+              <button id="tableSortDirectionButton" type="button">Asc</button>
+              <button id="selectAllShownButton" type="button">Check all shown</button>
+              <button id="deselectShownButton" type="button">Uncheck shown</button>
+              <button id="showSelectedOnlyButton" type="button">Show checked</button>
+              <button id="clearSelectionButton" type="button">Clear selection</button>
+              <button id="copyTvPasteButton" class="primary-action" type="button">Copy for TradingView</button>
+              <button id="copySelectedTvButton" type="button">Copy checked</button>
+              <button id="exportSelectedTxtButton" type="button">Export checked TXT</button>
+              <button id="exportSelectedBasketInlineButton" type="button">Export checked JSON</button>
+              <button id="copyFilteredTvButton" type="button">Copy filtered</button>
+              <button id="exportFilteredTxtButton" type="button">Export filtered TXT</button>
+            </div>
+          </div>
+          <div class="table-header">
+            <span class="table-select-all">
+              <input id="selectAllVisibleCheckbox" type="checkbox" aria-label="Toggle all rows in the current view" />
+            </span>
+            <span>Ticker</span>
+            <span>Labels</span>
+            <span>Score</span>
+            <span>Notes</span>
+          </div>
+          <div id="rows" class="rows" aria-live="polite"></div>
+        </section>
+      </aside>
+    </div>
+
+    <div id="helpModal" class="modal" hidden>
+      <button id="helpBackdrop" class="modal-backdrop" type="button" aria-label="Close help"></button>
+      <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <header class="modal-head">
+          <div>
+            <p class="eyebrow">Watchlist Labeler</p>
+            <h2 id="helpTitle">Help / Settings</h2>
+          </div>
+          <button id="closeHelpButton" type="button">Close</button>
+        </header>
+
+        <div class="settings-grid">
+          <section class="panel">
+            <h3>Import</h3>
+            <div class="settings-actions">
+              <label class="file-button settings-file-button">
+                <input id="fileInput" type="file" accept=".txt,.csv,text/plain" />
+                Open TradingView TXT
+              </label>
+              <button id="reloadSeedButton" type="button">Add bundled watchlist</button>
+              <textarea id="pasteInput" rows="5" placeholder="Paste TradingView symbols here..."></textarea>
+              <button id="parsePasteButton" type="button">Import pasted symbols</button>
+              <div id="importSummary" class="import-summary"></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h3>Functions</h3>
+            <div class="settings-actions">
+              <button id="exportLabelsButton" type="button">Export labels.json</button>
+              <label class="file-button settings-file-button">
+                <input id="importLabelsInput" type="file" accept=".json,application/json" />
+                Import labels.json
+              </label>
+              <button id="exportFullBackupButton" type="button">Export full backup</button>
+              <label class="file-button settings-file-button">
+                <input id="importFullBackupInput" type="file" accept=".json,application/json" />
+                Import full backup
+              </label>
+              <button id="exportBasketsButton" type="button">Export RS baskets.json</button>
+              <button id="exportAllBasketsButton" type="button">Export all baskets.json</button>
+              <button id="exportBasketQualityButton" type="button">Export basket-quality.json</button>
+              <button id="exportDataPackButton" type="button">Export data-pack.json</button>
+              <button id="exportAuditReportButton" type="button">Export audit-report.json</button>
+              <button id="exportCurrentBasketButton" type="button">Export current basket JSON</button>
+              <button id="exportSelectedBasketButton" type="button">Export selected basket JSON</button>
+              <button id="exportUniverseButton" type="button">Export universe JSON</button>
+              <button id="exportCompanyNamesButton" type="button">Export company names CSV</button>
+              <button id="exportMissingNamesButton" type="button">Export missing names CSV</button>
+              <label class="file-button settings-file-button">
+                <input id="importCompanyNamesInput" type="file" accept=".csv,text/csv,text/plain" />
+                Import company names CSV
+              </label>
+              <button id="resetSelectedButton" type="button">Reset selected ticker</button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h3>Current Data</h3>
+            <dl class="stats">
+              <div><dt>Dataset</dt><dd id="settingsDataset">-</dd></div>
+              <div><dt>Tickers</dt><dd id="settingsTickers">0</dd></div>
+              <div><dt>Labeled</dt><dd id="settingsLabeled">0</dd></div>
+              <div><dt>Needs review</dt><dd id="settingsNeedsReview">0</dd></div>
+              <div><dt>Missing names</dt><dd id="settingsMissingNames">0</dd></div>
+            </dl>
+          </section>
+
+          <section class="panel">
+            <h3>RS Handoff</h3>
+            <div id="rsHandoffSummary" class="handoff-summary"></div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <h3>Review Dashboard</h3>
+          <div id="auditSummary" class="audit-summary"></div>
+          <div class="dashboard-actions">
+            <button id="filterNeedsReviewButton" type="button">Needs Review</button>
+            <button id="filterSizeUnknownButton" type="button">Size Unknown</button>
+            <button id="filterNoThemeButton" type="button">No Theme</button>
+            <button id="filterNoRegionButton" type="button">No Region</button>
+            <button id="filterNoSizeButton" type="button">No Size</button>
+            <button id="filterLowConfidenceButton" type="button">Low Confidence</button>
+            <button id="filterTooManyLabelsButton" type="button">Too Many Labels</button>
+            <button id="filterUnreviewedButton" type="button">Unreviewed</button>
+            <button id="filterMicroCapButton" type="button">Micro Cap</button>
+            <button id="filterNameMissingButton" type="button">Name Missing</button>
+            <button id="clearOrphanLabelsButton" type="button">Clear Orphans</button>
+          </div>
+        </section>
+
+        <section class="panel help-copy">
+          <h3>What It Does</h3>
+          <ul>
+            <li>Imports TradingView watchlist TXT exports and turns them into a local ticker table.</li>
+            <li>Uses labels for themes, region, size and review status.</li>
+            <li>Filters by clicking label chips or by writing query text such as <code>gpu + semiconductors</code>.</li>
+            <li>Use <code>Save View</code> to store reusable filter views with query, include labels, exclude labels and mode.</li>
+            <li>Exports filtered results back to TradingView TXT or CSV.</li>
+            <li>Use row checkboxes, the header checkbox or <code>Copy for TradingView</code> to copy one comma-separated TradingView symbol line to clipboard.</li>
+            <li>Saves edits in this browser via localStorage; use <code>Export labels.json</code> for backups.</li>
+            <li>Use <code>Export full backup</code> to preserve the full Symbol Library, labels, names, label order, filter sections, theme and count metadata.</li>
+            <li>Export a group of symbols that share a label as a basket for analysis.</li>
+            <li>Use <code>Export all baskets.json</code> only when you also want detail-only tag baskets.</li>
+            <li>Use <code>Export basket-quality.json</code> when another app only needs label readiness and warnings.</li>
+            <li>Export the universe and its label taxonomy together as a data pack.</li>
+            <li>Use <code>Export audit-report.json</code> when you want one compact health report for data quality and RS handoff readiness.</li>
+            <li>Use <code>Export current basket JSON</code> when you want the currently filtered results as one custom basket.</li>
+            <li>Use the <code>RS Handoff</code> panel to see whether the current universe exports valid synthetic baskets.</li>
+            <li>Use Review Dashboard quick filters to audit weak spots such as missing themes, unknown size, low confidence, noisy labels and unreviewed names.</li>
+            <li>Use Basket Preview and Label Detail to inspect quality score, top members, review coverage, region mix and size mix before exporting label indexes.</li>
+          </ul>
+        </section>
+
+        <section class="panel label-order-panel">
+          <div class="panel-title-row">
+            <h3>Label Order</h3>
+            <button id="resetLabelOrderButton" type="button">Reset</button>
+          </div>
+          <input id="labelOrderFindInput" type="search" placeholder="Find theme label..." />
+          <div id="labelOrderList" class="label-order-list"></div>
+        </section>
+
+        <section class="panel label-order-panel">
+          <div class="panel-title-row">
+            <h3>Filter Sections</h3>
+            <button id="resetFilterSectionsButton" type="button">Reset</button>
+          </div>
+          <div id="filterSectionList" class="label-order-list"></div>
+          <input id="sectionAssignmentFindInput" type="search" placeholder="Find label to move..." />
+          <div id="sectionAssignmentList" class="label-order-list"></div>
+        </section>
+
+        <section class="panel basket-preview-panel">
+          <div class="panel-title-row">
+            <h3>Basket Preview</h3>
+            <button id="refreshBasketPreviewButton" type="button">Refresh</button>
+          </div>
+          <div class="basket-tier-filter" id="basketTierFilter">
+            <button type="button" class="active" data-basket-tier-filter="all">All</button>
+            <button type="button" data-basket-tier-filter="rs_handoff">RS Handoff</button>
+            <button type="button" data-basket-tier-filter="rs_ready">RS Ready</button>
+            <button type="button" data-basket-tier-filter="research">Research</button>
+            <button type="button" data-basket-tier-filter="detail_only">Detail Only</button>
+          </div>
+          <input id="basketPreviewFindInput" type="search" placeholder="Find basket..." />
+          <div id="labelDetailPanel" class="label-detail-panel"></div>
+          <div id="basketPreviewList" class="basket-preview-list"></div>
+        </section>
+
+        <section class="panel help-copy">
+          <h3>Label Scores</h3>
+          <ul>
+            <li><code>4</code>: core exposure.</li>
+            <li><code>3</code>: important exposure.</li>
+            <li><code>2</code>: metadata or secondary exposure.</li>
+            <li><code>1</code>: weak, uncertain or review marker.</li>
+          </ul>
+        </section>
+      </section>
+    </div>
+
+    <script type="text/plain" id="seedWatchlist">NASDAQ:AAPL,NASDAQ:MSFT,NASDAQ:NVDA,NASDAQ:AMD,NASDAQ:INTC,NASDAQ:GOOGL,NASDAQ:AMZN,NYSE:JPM,AMEX:SPY,NASDAQ:QQQ,BINANCE:BTCUSDT,NYSE:KO,NASDAQ:NVDA</script>
+    <script src="app.js"></script>
+  </body>
+</html>
